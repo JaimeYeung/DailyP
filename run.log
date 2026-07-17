@@ -1,0 +1,102 @@
+[2026-06-07 01:16:37] INFO  Daily priority job started
+[2026-06-07 01:16:37] INFO  priority_engine: 2 P0, 4 P1, 2 P2, 2 P3 (hygiene)
+[2026-06-07 01:16:57] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2026-06-07 01:16:58] INFO  Claude API: daily email generated
+[2026-06-07 01:16:59] INFO  Daily email sent to jamesyanglh@gmail.com
+[2026-06-07 01:16:59] INFO  Daily priority job completed
+[2026-06-07 01:20:37] INFO  --force: cleared dedup keys for meeting_001
+[2026-06-07 01:20:37] INFO  Generating brief for meeting_001: KKR Pricing Review at 14:00
+[2026-06-07 01:20:37] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 400 Bad Request"
+[2026-06-07 01:20:37] INFO  Claude API: pre-meeting brief generated
+[2026-06-07 01:20:41] INFO  Brief sent to jamesyanglh@gmail.com
+[2026-06-07 01:20:41] INFO  Dedup key meeting_001_2026-06-07T14:00:00 saved to sent_briefs.json
+[2026-06-07 01:25:22] INFO  --force: cleared dedup keys for meeting_001
+[2026-06-07 01:25:22] INFO  Generating brief for meeting_001: KKR Pricing Review at 14:00
+[2026-06-07 01:25:29] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2026-06-07 01:25:29] INFO  Claude API: pre-meeting brief generated
+[2026-06-07 01:25:31] INFO  Brief sent to jamesyanglh@gmail.com
+[2026-06-07 01:25:31] INFO  Dedup key meeting_001_2026-06-07T14:00:00 saved to sent_briefs.json
+[2026-06-07 13:25:40] INFO  Daily priority job started
+[2026-06-07 13:25:40] INFO  priority_engine: 2 P0, 4 P1, 2 P2, 2 P3 (hygiene)
+[2026-06-07 13:25:52] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2026-06-07 13:25:52] INFO  Claude API: daily email generated
+[2026-06-07 13:25:54] INFO  Daily email sent to jamesyanglh@gmail.com
+[2026-06-07 13:25:54] INFO  Daily priority job completed
+[2026-06-07 13:32:06] INFO  Daily priority job started
+[2026-06-07 13:32:06] INFO  priority_engine: 2 P0, 4 P1, 2 P2, 2 P3 (hygiene)
+[2026-06-07 13:32:18] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2026-06-07 13:32:18] INFO  Claude API: daily email generated
+[2026-06-07 13:32:20] INFO  Daily email sent to jamesyanglh@gmail.com
+[2026-06-07 13:32:20] INFO  Daily priority job completed
+[2026-06-07 13:37:04] INFO  Daily priority job started
+[2026-06-07 13:37:04] INFO  priority_engine: 2 P0, 4 P1, 2 P2, 2 P3 (hygiene)
+[2026-06-07 13:37:11] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2026-06-07 13:37:11] INFO  Claude API: daily email generated
+[2026-06-07 13:37:14] INFO  Daily email sent to jamesyanglh@gmail.com
+[2026-06-07 13:37:14] INFO  Daily priority job completed
+[2026-06-07 13:40:04] INFO  Daily priority job started
+[2026-06-07 13:40:04] INFO  priority_engine: 2 P0, 4 P1, 2 P2, 2 P3 (hygiene)
+[2026-06-07 13:40:12] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2026-06-07 13:40:12] INFO  Claude API: daily email generated
+[2026-06-07 13:40:14] INFO  Daily email sent to jamesyanglh@gmail.com
+[2026-06-07 13:40:14] INFO  Daily priority job completed
+[2026-06-07 13:42:48] INFO  --force: cleared dedup keys for meeting_001
+[2026-06-07 13:42:48] INFO  Generating brief for meeting_001: KKR Pricing Review at 14:00
+[2026-06-07 13:42:56] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2026-06-07 13:42:56] INFO  Claude API: pre-meeting brief generated
+[2026-06-07 13:42:57] INFO  Brief sent to jamesyanglh@gmail.com
+[2026-06-07 13:42:57] INFO  Dedup key meeting_001_2026-06-07T14:00:00 saved to sent_briefs.json
+[2026-06-07 13:53:48] INFO  --force: cleared dedup keys for meeting_001
+[2026-06-07 13:53:48] INFO  Generating brief for meeting_001: KKR Pricing Review at 14:00
+[2026-06-07 13:53:58] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2026-06-07 13:53:58] INFO  Claude API: pre-meeting brief generated
+[2026-06-07 13:54:01] INFO  Brief sent to jamesyanglh@gmail.com
+[2026-06-07 13:54:01] INFO  Dedup key meeting_001_2026-06-07T14:00:00 saved to sent_briefs.json
+[2026-06-07 18:25:09] INFO  --force: cleared dedup keys for meeting_001
+[2026-06-07 18:25:09] INFO  Generating brief for meeting_001: KKR Pricing Review at 14:00
+[2026-06-07 18:25:26] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2026-06-07 18:25:26] INFO  Claude API: pre-meeting brief generated
+[2026-06-07 18:25:29] INFO  Brief sent to jamesyanglh@gmail.com
+[2026-06-07 18:25:29] INFO  Dedup key meeting_001_2026-06-07T14:00:00 saved to sent_briefs.json
+[2026-06-07 18:29:19] INFO  --force: cleared dedup keys for meeting_001
+[2026-06-07 18:29:19] INFO  Generating brief for meeting_001: KKR Pricing Review at 14:00
+[2026-06-07 18:29:34] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2026-06-07 18:29:34] INFO  Claude API: pre-meeting brief generated
+[2026-06-07 18:29:35] INFO  Brief sent to jamesyanglh@gmail.com
+[2026-06-07 18:29:35] INFO  Dedup key meeting_001_2026-06-07T14:00:00 saved to sent_briefs.json
+[2026-06-07 18:30:57] INFO  --force: cleared dedup keys for meeting_001
+[2026-06-07 18:30:57] INFO  Generating brief for meeting_001: KKR Pricing Review at 14:00
+[2026-06-07 18:31:11] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2026-06-07 18:31:11] INFO  Claude API: pre-meeting brief generated
+[2026-06-07 18:31:12] INFO  Brief sent to jamesyanglh@gmail.com
+[2026-06-07 18:31:12] INFO  Dedup key meeting_001_2026-06-07T14:00:00 saved to sent_briefs.json
+[2026-06-07 18:34:49] INFO  --force: cleared dedup keys for meeting_001
+[2026-06-07 18:34:49] INFO  Generating brief for meeting_001: KKR Pricing Review at 14:00
+[2026-06-07 18:35:06] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2026-06-07 18:35:06] INFO  Claude API: pre-meeting brief generated
+[2026-06-07 18:35:08] INFO  Brief sent to jamesyanglh@gmail.com
+[2026-06-07 18:35:08] INFO  Dedup key meeting_001_2026-06-07T14:00:00 saved to sent_briefs.json
+[2026-06-07 22:23:21] INFO  --force: cleared dedup keys for meeting_001
+[2026-06-07 22:23:21] INFO  Generating brief for meeting_001: KKR Pricing Review at 14:00
+[2026-06-07 22:23:32] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2026-06-07 22:23:32] INFO  Claude API: pre-meeting brief generated
+[2026-06-07 22:23:34] INFO  Brief sent to jamesyanglh@gmail.com
+[2026-06-07 22:23:34] INFO  Dedup key meeting_001_2026-06-07T14:00:00 saved to sent_briefs.json
+[2026-06-07 22:24:21] INFO  Daily priority job started
+[2026-06-07 22:24:21] INFO  priority_engine: 2 P0, 4 P1, 2 P2, 2 P3 (hygiene)
+[2026-06-07 22:24:30] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2026-06-07 22:24:30] INFO  Claude API: daily email generated
+[2026-06-07 22:24:32] INFO  Daily email sent to jamesyanglh@gmail.com
+[2026-06-07 22:24:32] INFO  Daily priority job completed
+[2026-06-08 00:53:05] INFO  Daily priority job started
+[2026-06-08 00:53:05] INFO  priority_engine: 2 P0, 4 P1, 2 P2, 2 P3 (hygiene)
+[2026-06-08 00:53:13] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2026-06-08 00:53:13] INFO  Claude API: daily email generated
+[2026-06-08 00:53:15] INFO  Daily email sent to jamesyanglh@gmail.com
+[2026-06-08 00:53:15] INFO  Daily priority job completed
+[2026-06-08 00:53:30] INFO  --force: cleared dedup keys for meeting_001
+[2026-06-08 00:53:30] INFO  Generating brief for meeting_001: KKR Pricing Review at 14:00
+[2026-06-08 00:53:44] INFO  HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2026-06-08 00:53:44] INFO  Claude API: pre-meeting brief generated
+[2026-06-08 00:53:45] INFO  Brief sent to jamesyanglh@gmail.com
+[2026-06-08 00:53:45] INFO  Dedup key meeting_001_2026-06-08T14:00:00 saved to sent_briefs.json

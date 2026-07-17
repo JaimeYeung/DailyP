@@ -1,0 +1,260 @@
+HEBBIA GTM ENGINEER TAKE-HOME
+James Yang — Daily Prep Automation
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROBLEM CHOSEN: DAILY PREP
+
+Core design principle: Push, not Pull.
+Reps don't open dashboards. Every output arrives in their inbox automatically — two emails
+per day, zero effort required from the rep.
+
+  1. Daily Priority Email — sent every weekday at 8:00 AM
+     A ranked P0 / P1 / P2 task list covering deals, inbound leads, and prospect replies.
+
+  2. Pre-Meeting Brief — sent 60 minutes before any external customer call
+     A 7-section brief covering meeting context, company snapshot, last call summary,
+     open items owed, suggested talk track, objection handling, and watch out for.
+
+I built a functioning version of this system. Code is at:
+https://github.com/JaimeYeung/DailyPrep
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. TOOLS, DATA SOURCES, AND LOGIC
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+DATA SOURCES (mapped to Hebbia's stack)
+
+  Source              What I pull                         Stack tool
+  ──────────────────  ──────────────────────────────────  ───────────────────────────
+  Deal state          Stage, ARR, close date,             Salesforce / HubSpot
+                      next_step, customer_waiting_for,
+                      contacts, account_tier
+  Call history        Last call summary (gong_summary),   Gong API
+                      action items, sentiment
+  Inbound leads       Demo requests, content downloads,   Apollo / Clay / HubSpot
+                      ICP fit score
+  Prospect replies    Reply detection, reply summary      Outreach / HubSpot
+  Calendar            External meetings, attendees,       Google Calendar API /
+                      meeting time                        Granola
+  Company news        Recent news, hiring signals,        Tavily real-time search
+  (brief only)        funding rounds                      (called at brief generation time)
+  Enrichment          Account firmographics, ICP scoring  Clay
+
+
+LOGIC ARCHITECTURE
+
+  The system separates classification from generation:
+
+  Step 1 — priority_engine.py (Python, deterministic)
+    Reads deal signals and applies explicit rules to assign each item a tier:
+      P0 — Must Act Today     (customer waiting, commitment due today, meeting prep)
+      P1 — High Priority      (close date ≤14 days, inbound demo request, prospect replied,
+                               pilot blocked by missing stakeholder, single-threaded risk)
+      P2 — Pipeline Creation  (general inbound lead, weak next step at Discovery)
+      P3 — Hygiene            (stale CRM data, missing stage update)
+
+    Deduplication: one item per account per action type.
+    Cross-signal merging: if KKR has customer_waiting + commitment_due_today + meeting_prep,
+    those three signals collapse into a single P0 item with all three reason codes.
+    Post-processing: overdue/imminent close date signals are absorbed as context into the
+    account's existing item rather than creating a separate row.
+
+    Ranking within tier:
+      Deadline → Customer waiting → Response freshness → Deal stage
+      → Account tier (strategic importance) → ARR → Staleness
+
+  Step 2 — claude_generator.py (Claude Haiku, generative)
+    Python builds the entire email structure: headers, tier labels, item lines, reason codes.
+    Claude's only job: write the 2-line description per item (context sentence + action line).
+    For the pre-meeting brief: Claude writes all 7 sections from structured deal + meeting data.
+
+  This separation ensures ranking is explainable and traceable — every item maps back to a
+  specific field in Salesforce. Claude cannot override the priority order.
+
+  Step 3 — email_sender.py
+    Gmail SMTP → sends HTML email with bold section headers.
+    Production: swap for SendGrid or outbound via Outreach to integrate with rep's existing inbox.
+
+  Step 4 — Scheduling
+    Local prototype: APScheduler (weekday-only cron, 15-minute interval for brief check).
+    Production: Railway / Render (always-on process) + Zapier webhook triggers.
+
+
+QUESTIONS I NEEDED ANSWERED (and assumptions I made)
+
+  Q: How does the system know a meeting is "external"?
+  A: Filter by attendee domain — if any attendee email ≠ hebbia.ai domain, it's external.
+     In production, Google Calendar API or Granola provides attendee list.
+
+  Q: What counts as "customer waiting"?
+  A: Explicit field in Salesforce (customer_waiting_for = list of open deliverables).
+     Assumption: SDR/AE keeps this field current. If not, this is a data quality problem,
+     not a system problem — addressed in Risks section.
+
+  Q: Who is the right stakeholder to loop in at each stage?
+  A: Stage-based expected contact roles: Discovery needs Champion; Technical Evaluation needs
+     Economic Buyer + IT/Security; Pricing needs Procurement. Missing roles are detected
+     by comparing contacts[].role against expected roles for the current stage.
+
+  Q: What does "account tier" mean vs. ARR?
+  A: ARR = deal size (how much this contract is worth). Account tier = strategic importance
+     (Tier 1 = flagship accounts we want as references regardless of initial ACV).
+     Both are used in ranking — they measure different things.
+
+  Q: What model for email generation?
+  A: Claude Haiku (claude-haiku-4-5-20251001) — fastest, cheapest, sufficient for structured
+     copy generation. Sonnet/Opus for brief generation would add quality but ~10x cost.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. ROLLOUT PLAN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PHASE 1 — Pilot with 2 reps (Weeks 1-2)
+  - Deploy prototype on Railway with real Salesforce + Gong connections
+  - Manual Zapier webhook triggers at 8 AM and every 15 minutes
+  - Mock data swapped for live Salesforce API queries
+  - Goal: confirm email format is useful, surface data quality issues
+  - Success signal: both reps say "I acted on at least one item this week"
+
+PHASE 2 — GTM Team Rollout (Weeks 3-6)
+  - Enable for all AEs
+  - Add Slack as a second channel (Zapier → Slack DM as backup / redundancy)
+  - Add Tavily real-time news search to pre-meeting brief (Company Snapshot section)
+  - Build feedback mechanism: rep can reply "snooze" or "wrong" to adjust signal weights
+  - Expose Sigma dashboard showing open-rate and action-rate per rep (for GTM leadership)
+
+PHASE 3 — Signal Expansion (Months 2-3)
+  - LinkedIn Sales Navigator: add stakeholder engagement signals
+    (prospect viewed profile, posted about relevant topic → P2 signal)
+  - Clay enrichment: ICP score on inbound leads, auto-research new accounts
+  - Dealhub: pull pending quote status → add QUOTE_EXPIRING_SOON signal to priority engine
+  - Gong: use call sentiment + action item extraction, not just raw transcript summary
+  - Add "AI Coach" section to pre-meeting brief: pattern match against won/lost deals
+    at similar stage to suggest positioning adjustments
+
+PHASE 4 — Feedback Loop & Personalization (Month 3+)
+  - Track which items reps acted on (via CRM update timestamp after email receipt)
+  - Use that signal to re-weight priority rules over time
+  - Per-rep tuning: some reps want more inbound noise, some want less — configurable caps
+  - Explore Outreach sequence trigger: if rep doesn't respond to P0 item within 4 hours,
+    auto-create a follow-up task in Salesforce
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. MEASURING SUCCESS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+NORTH STAR
+  % of P0 items acted on same day as email (CRM activity logged within 8 hours of send)
+  Target: >70% of P0 items actioned same day by week 4.
+
+LEADING INDICATORS (weekly, tracked in Sigma)
+
+  Signal quality
+    - P0 false-positive rate: rep marks item as "not relevant" → target <15%
+    - P1 action rate: actions taken on P1 items within 24h → target >50%
+
+  Behavioral shift
+    - "Proactive outreach rate": % of customer-waiting items resolved before the customer
+      followed up first → target improvement of 20 percentage points vs baseline
+    - Pre-meeting brief open rate → target >80% (sent 60 min before call, high-urgency)
+
+  Pipeline impact (tracked at 90 days)
+    - Deal velocity: average days in each stage for reps using system vs. baseline
+    - Pipeline hygiene: % of deals with next_step quality = "strong" → target >80%
+    - Deal slippage rate: close dates pushed → target reduction vs pre-system baseline
+
+  System health
+    - Email delivery rate (should be ~100%)
+    - Claude API latency (p95 <3 seconds for daily email)
+    - Brief send reliability: % of external meetings that received a brief on time
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. RISKS AND BLOCKERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+RISK 1 — CRM Data Quality (highest probability, highest impact)
+  The priority engine is only as good as the data it reads. If customer_waiting_for is never
+  updated in Salesforce, the system will miss P0 items. If close dates are set arbitrarily,
+  the urgency signals are wrong.
+  Mitigation:
+    - Phase 1 audit: compare system output vs. what reps think their P0 is, manually.
+      Track disagreements as "data gaps" not "system bugs."
+    - Add hygiene P3 items for stale/missing fields so reps are nudged to clean data.
+    - Long-term: use Gong action item extraction to auto-update customer_waiting_for,
+      reducing manual entry dependency.
+
+RISK 2 — Rep Behavior Change
+  Reps may dismiss the email as noise if early signal quality is low. First 2 weeks matter most.
+  Mitigation:
+    - Start with highest-conviction signals only (P0 items) and get those right before
+      adding P1/P2 noise.
+    - Give reps a one-click "snooze" or "wrong" reply so they feel in control.
+    - Invite 2 willing early adopters — don't force rollout.
+
+RISK 3 — Salesforce API Rate Limits / Integration Complexity
+  Pulling 7 data sources (Salesforce, Gong, Google Calendar, Clay, Apollo, Outreach,
+  LinkedIn Sales Navigator) introduces multiple integration failure points.
+  Mitigation:
+    - Build with graceful degradation: if Gong is unavailable, brief omits Last Call Summary
+      rather than failing to send.
+    - Cache data at query time; don't re-fetch mid-generation.
+    - Phase 1: start with Salesforce + Gong only. Add other sources incrementally.
+
+RISK 4 — Email Deliverability
+  Automated emails from a new domain may land in spam, especially if volume increases.
+  Mitigation:
+    - Send from rep's own Gmail / Outreach account (looks like self-send, not bulk mail).
+    - Keep subject lines non-salesy: "Your Daily Priority — [Date]" not "Action Required!"
+    - Monitor bounce/spam rates in Phase 1.
+
+RISK 5 — Claude Generating Wrong Format
+  Claude can drift from expected output format, causing email structure to break.
+  Mitigation (already implemented):
+    - Python controls all structure, headers, and tier labels.
+    - Claude only writes 2-line item descriptions — minimum surface area for format drift.
+    - Fallback function returns plain-text structured output if Claude API call fails.
+
+RISK 6 — Pre-Meeting Brief Sent Too Late
+  If a meeting is added to the calendar <75 minutes before start, the standard 60-min
+  window misses it.
+  Mitigation (already implemented):
+    - Late brief rule: if meeting was added recently and brief not sent, send immediately
+      with a "LATE_BRIEF" flag in the log.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+WHAT I BUILT (Bonus)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A fully working Python system with 6 files:
+
+  mock_data.py         Mock CRM: 4 deals (Blackstone, KKR, Citadel, Apollo Global),
+                       2 inbound leads, 1 prospect reply, 1 meeting — all dates dynamic
+                       relative to today
+
+  priority_engine.py   Rules engine: classifies signals into P0/P1/P2/P3,
+                       deduplicates by account + action_type, ranks by 8-factor key,
+                       handles cross-tier signal merging
+
+  claude_generator.py  Calls Claude Haiku to write item descriptions and pre-meeting briefs.
+                       Python controls all structure; Claude only writes copy.
+
+  email_sender.py      Gmail SMTP with HTML conversion — section headers auto-bolded
+
+  main.py              CLI entry point: --daily-now, --brief --meeting-id, --force
+
+  scheduler.py         APScheduler: weekday-only cron at 8 AM + 15-minute brief check
+
+Demo commands:
+  python main.py --daily-now
+  python main.py --brief --meeting-id meeting_001 --force
+
+Demo: modify mock_data.py (e.g. set customer_waiting to False for Blackstone),
+re-run --daily-now, see Blackstone disappear from P0 in real time.
+This illustrates that Python — not Claude — makes priority decisions.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
